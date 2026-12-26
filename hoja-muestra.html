@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hoja de entrega · QR permanente (muestra)</title>
+<style>
+  @page{size:A4;margin:14mm}
+  *{box-sizing:border-box}
+  body{font-family:system-ui,Segoe UI,Arial,sans-serif;color:#111;margin:0;background:#e9edf1;line-height:1.45}
+  .pagina{background:#fff;max-width:190mm;margin:10px auto;padding:12mm;box-shadow:0 1px 8px #0003}
+  h1{font-size:1.5rem;margin:0 0 .2rem} h2{font-size:1.1rem;margin:1.1rem 0 .4rem;border-bottom:2px solid #12304a;padding-bottom:.15rem}
+  .muestra{border:2px dashed #888;padding:.5rem .8rem;border-radius:8px;font-size:.85rem;background:#fafafa}
+  .principal{display:flex;gap:8mm;align-items:center;margin:.8rem 0}
+  .principal .qr svg{width:60mm;height:60mm;display:block}
+  .tamanos{display:flex;gap:6mm;align-items:flex-end;flex-wrap:wrap;margin:.5rem 0}
+  .tamanos figure{margin:0;text-align:center;font-size:.78rem}
+  .tamanos svg{display:block;margin:0 auto 2px}
+  ol{padding-left:1.3rem} li{margin:.3rem 0}
+  code{background:#eef1f4;padding:.05rem .3rem;border-radius:3px;word-break:break-all}
+  table{border-collapse:collapse;width:100%;font-size:.88rem}
+  td,th{border:1px solid #666;padding:.35rem .5rem;text-align:left;vertical-align:top}
+  th{background:#e6ecf2}
+  .caja{display:inline-block;width:4mm;height:4mm;border:1.2px solid #111;vertical-align:middle;margin-right:2mm}
+  .salto{break-before:page}
+  @media print{body{background:#fff}.pagina{box-shadow:none;margin:0;padding:0;max-width:none}.salto{break-before:page}}
+</style>
+</head>
+<body>
+<div class="pagina">
+  <div class="muestra"><b>Hoja de muestra.</b> Los datos (negocio, direcciones y destinos) son de ejemplo. En una entrega real se rellenan con los del cliente, y la dirección del QR apunta a la página publicada del cliente.</div>
+  <h1>Su código QR permanente</h1>
+  <p>Este código no caduca ni depende de ninguna mensualidad: apunta a una página que está en <b>su propio</b> GitHub Pages o Cloudflare Pages. Para cambiar adónde lleva, solo se edita una línea de texto; el papel impreso no se toca.</p>
+  <div class="principal">
+    <div class="qr" id="qrGrande" aria-label="Código QR de muestra"></div>
+    <div>
+      <p><b>Ejemplo: «Menú del día»</b></p>
+      <p>Texto del QR:<br><code id="txtQr"></code></p>
+      <p>Hoy lleva a: <code>https://example.com/menu</code> (dirección de ejemplo)</p>
+      <p>Imprima con tinta oscura sobre fondo claro y deje un margen blanco alrededor del código.</p>
+    </div>
+  </div>
+  <h2>Tamaños de prueba</h2>
+  <p>Imprima esta hoja a escala 100 % (sin «ajustar a la página») y escanee cada uno. Elija el más pequeño que lea al primer intento a la distancia real de uso.</p>
+  <div class="tamanos" id="tamanos"></div>
+  <p style="font-size:.85rem">Regla práctica (suposición propia, que debe comprobar con su cámara): lado del QR ≈ distancia de lectura ÷ 10. Para leerlo a 30 cm, unos 3 cm; en un cartel a 2 m, unos 20 cm.</p>
+</div>
+
+<div class="pagina salto">
+  <h1>Cambiar el enlace en dos pasos</h1>
+  <h2>Paso 1 · Editar destinos.json</h2>
+  <ol>
+    <li>Entre a su repositorio en GitHub y abra el archivo <code>destinos.json</code>.</li>
+    <li>Pulse el icono del lápiz (Edit). Cambie solo la dirección que está entre comillas, después de los dos puntos. No cambie la palabra de la izquierda (la clave): esa va impresa en el QR.</li>
+    <li>Compruebe que sigue habiendo comillas y comas como antes. Ejemplo:<br>
+      <code>"menu": "https://example.com/menu-nuevo",</code></li>
+  </ol>
+  <h2>Paso 2 · Guardar y comprobar</h2>
+  <ol>
+    <li>Pulse «Commit changes» (guardar cambios).</li>
+    <li>Espere de 1 a 10 minutos (las páginas gratuitas guardan una copia temporal) y escanee su QR con el móvil. Debe abrir la dirección nueva.</li>
+  </ol>
+  <p><b>Si aparece «Este enlace ya no está disponible»:</b> la clave del QR no está en <code>destinos.json</code> o se borró una comilla. Deshaga el cambio en GitHub («History» → restaurar la versión anterior).</p>
+
+  <h2>Hoja de control de entrega</h2>
+  <p style="font-size:.85rem">Se rellena a mano al entregar. Los resultados son de la prueba hecha por quien entrega, con el móvil indicado; no son una garantía para todos los lectores.</p>
+  <table>
+    <tr><th>Comprobación</th><th style="width:28%">Resultado</th></tr>
+    <tr><td><span class="caja"></span>Lee al primer intento a 2 cm de lado</td><td>Móvil: ________</td></tr>
+    <tr><td><span class="caja"></span>Lee al primer intento a 3 cm de lado</td><td>Móvil: ________</td></tr>
+    <tr><td><span class="caja"></span>Lee con luz tenue (interior)</td><td></td></tr>
+    <tr><td><span class="caja"></span>Lee impreso en blanco y negro</td><td></td></tr>
+    <tr><td><span class="caja"></span>Lee en un móvil Android y en un iPhone</td><td></td></tr>
+    <tr><td><span class="caja"></span>Contraste oscuro sobre claro, margen blanco ≥ 4 módulos</td><td></td></tr>
+    <tr><td><span class="caja"></span>El cliente cambió un enlace y comprobó el cambio</td><td>Fecha: ________</td></tr>
+    <tr><td><span class="caja"></span>El cliente es dueño del repositorio (su cuenta)</td><td></td></tr>
+  </table>
+  <h2>Lo que este código no hace</h2>
+  <p>No cuenta cuántas personas lo escanean. Si lo necesita, puede añadir aparte una herramienta gratuita de estadísticas a su página; no viene incluida.</p>
+</div>
+
+<script src="qr.js"></script>
+<script>
+(function () {
+  var texto = "https://usuario.github.io/qr-permanente/ir.html?d=menu"; // ejemplo; se reemplaza por la dirección real del cliente
+  var q = QR.crear(texto, "M");
+  document.getElementById("txtQr").textContent = texto;
+  document.getElementById("qrGrande").innerHTML = QR.svg(q);
+  var cont = document.getElementById("tamanos");
+  [20, 30, 40].forEach(function (mm) {
+    var f = document.createElement("figure"); f.innerHTML = QR.svg(q).replace("<svg ", '<svg width="' + mm + 'mm" height="' + mm + 'mm" ');
+    var c = document.createElement("figcaption"); c.textContent = (mm / 10) + " cm (margen incluido)"; f.appendChild(c); cont.appendChild(f);
+  });
+  window.__hoja = { ok: QR.verificar(q) };
+})();
+</script>
+</body>
+</html>

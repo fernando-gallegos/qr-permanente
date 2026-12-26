@@ -1,0 +1,7 @@
+{
+  "_ayuda": "Cada línea es: \"clave\": \"https://destino\". La clave es lo que va impreso en el QR (ir.html?d=clave). Cambie solo el destino, nunca la clave.",
+  "demo": { "url": "https://fernando-gallegos.github.io/qr-permanente/hoja-muestra.html", "nombre": "Hoja de muestra" },
+  "inicio": "https://example.com/",
+  "menu": { "url": "https://example.com/menu", "nombre": "Menú del día" },
+  "horarios": { "url": "https://example.com/horarios", "nombre": "Horarios de reuniones" }
+}

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generador de QR permanente (sin conexión)</title>
+<style>
+  *{box-sizing:border-box}
+  body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:0;background:#f4f6f8;color:#1b2733}
+  header{background:#12304a;color:#fff;padding:1rem 1.2rem}
+  header h1{margin:0;font-size:1.3rem} header p{margin:.3rem 0 0;font-size:.9rem;opacity:.9}
+  .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem;max-width:68rem;margin:1rem auto;padding:0 1rem}
+  @media(max-width:760px){.grid{grid-template-columns:1fr}}
+  section{background:#fff;border-radius:10px;padding:1rem;box-shadow:0 1px 6px #0002}
+  h2{font-size:1.05rem;margin:0 0 .7rem}
+  label{display:block;font-weight:600;font-size:.88rem;margin:.7rem 0 .2rem}
+  input,select,textarea{width:100%;padding:.55rem;border:1px solid #9aa7b4;border-radius:6px;font:inherit}
+  input[type=color]{padding:0;height:2.4rem}
+  .fila{display:flex;gap:.7rem}.fila>div{flex:1}
+  button{padding:.65rem 1rem;border:0;border-radius:7px;background:#1f6feb;color:#fff;font:inherit;font-weight:600;cursor:pointer;margin:.6rem .4rem 0 0}
+  button.sec{background:#4b5b6b}
+  #vista{display:flex;justify-content:center;padding:.5rem}
+  #vista svg{width:min(100%,20rem);height:auto;border:1px solid #ccd}
+  .msg{padding:.5rem .7rem;border-radius:6px;margin:.6rem 0;font-size:.9rem}
+  .ok{background:#e3f6e8;color:#14532d}.aviso{background:#fff3cd;color:#664d03}.mal{background:#fde2e2;color:#7a1212}
+  small{color:#4b5b6b;display:block;margin-top:.3rem}
+  textarea{min-height:8rem;font-family:Consolas,monospace;font-size:.85rem}
+  pre{background:#0e1a26;color:#d6e6f5;padding:.7rem;border-radius:6px;overflow:auto;font-size:.82rem;white-space:pre-wrap;word-break:break-all}
+</style>
+</head>
+<body>
+<header>
+  <h1>Generador de QR permanente</h1>
+  <p>Funciona sin internet. El QR apunta a su página <b>ir.html</b>; el destino real se cambia después en <b>destinos.json</b> y el QR impreso no cambia.</p>
+</header>
+<div class="grid">
+<section aria-labelledby="h-qr">
+  <h2 id="h-qr">1. Crear el código</h2>
+  <label for="base">Dirección pública de su ir.html</label>
+  <input id="base" type="url" value="https://usuario.github.io/qr-permanente/ir.html" inputmode="url">
+  <small>Es la dirección donde publicó esta carpeta (GitHub Pages o Cloudflare Pages). No incluya «?d=».</small>
+  <div class="fila">
+    <div><label for="clave">Clave del enlace</label><input id="clave" value="menu" maxlength="40"></div>
+    <div><label for="nivel">Corrección de errores</label>
+      <select id="nivel"><option value="L">L · 7 % (el más simple)</option><option value="M" selected>M · 15 % (recomendado)</option><option value="Q">Q · 25 %</option><option value="H">H · 30 % (para logos encima)</option></select></div>
+  </div>
+  <div class="fila">
+    <div><label for="fg">Color del QR</label><input id="fg" type="color" value="#000000"></div>
+    <div><label for="bg">Color del fondo</label><input id="bg" type="color" value="#ffffff"></div>
+    <div><label for="px">Ancho del PNG (px)</label><input id="px" type="number" min="200" max="4000" step="100" value="1200"></div>
+  </div>
+  <label for="enlaceFinal">Texto codificado en el QR</label>
+  <input id="enlaceFinal" readonly>
+  <div id="estado" role="status"></div>
+</section>
+<section aria-labelledby="h-v">
+  <h2 id="h-v">2. Vista previa y descarga</h2>
+  <div id="vista"></div>
+  <button id="bSvg" type="button">Descargar SVG (para imprenta)</button>
+  <button id="bPng" type="button" class="sec">Descargar PNG</button>
+  <small>El SVG se puede ampliar sin perder nitidez. Imprima el QR como mínimo de 2 cm de lado (mejor 3 cm o más) y deje un margen blanco alrededor.</small>
+</section>
+<section aria-labelledby="h-d" style="grid-column:1/-1">
+  <h2 id="h-d">3. Preparar destinos.json</h2>
+  <label for="lista">Una línea por enlace, con el formato <code>clave = https://destino</code> (opcional: <code>clave = https://destino | Nombre</code>)</label>
+  <textarea id="lista" spellcheck="false">inicio = https://example.com/
+menu = https://example.com/menu | Menú del día
+horarios = https://example.com/horarios | Horarios de reuniones</textarea>
+  <div id="estadoJson" role="status"></div>
+  <pre id="json" aria-label="Contenido de destinos.json"></pre>
+  <button id="bJson" type="button">Descargar destinos.json</button>
+  <button id="bCopiar" type="button" class="sec">Copiar texto</button>
+</section>
+</div>
+<script src="qr.js"></script>
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); };
+  var actual = null;
+
+  function luminancia(hex) {
+    var c = [1, 3, 5].map(function (i) { var v = parseInt(hex.substr(i, 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+  function contraste(a, b) { var x = luminancia(a), y = luminancia(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+  function normalizaClave(c) {
+    return c.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "");
+  }
+  function msg(el, cls, t) { var d = document.createElement("div"); d.className = "msg " + cls; d.textContent = t; $(el).appendChild(d); }
+
+  function generar() {
+    var est = $("estado"); est.textContent = ""; actual = null;
+    var base = $("base").value.trim(), clave = normalizaClave($("clave").value);
+    if (!/^https?:\/\//i.test(base)) { msg("estado", "mal", "La dirección debe empezar por https://"); $("vista").textContent = ""; return; }
+    if (!clave) { msg("estado", "mal", "Escriba una clave (letras, números o guiones)."); $("vista").textContent = ""; return; }
+    if (base.indexOf("?") >= 0) { msg("estado", "aviso", "Quite lo que va después de «?» en la dirección; la clave se añade sola."); }
+    var texto = base.replace(/[?#].*$/, "") + "?d=" + clave;
+    $("enlaceFinal").value = texto;
+    var opciones = { fg: $("fg").value, bg: $("bg").value };
+    try {
+      var q = QR.crear(texto, $("nivel").value), v = QR.verificar(q);
+      $("vista").innerHTML = QR.svg(q, opciones);
+      actual = { q: q, o: opciones, texto: texto };
+      if (v.formato && v.rs && v.texto === texto) msg("estado", "ok", "Comprobación interna correcta (versión " + q.version + ", " + q.size + "×" + q.size + " módulos). Aun así, escanéelo con un móvil antes de imprimir.");
+      else msg("estado", "mal", "La comprobación interna falló. No imprima este código.");
+    } catch (e) { $("vista").textContent = ""; msg("estado", "mal", e.message); return; }
+    var c = contraste(opciones.fg, opciones.bg);
+    if (luminancia(opciones.fg) >= luminancia(opciones.bg)) msg("estado", "aviso", "El QR es más claro que el fondo: muchos lectores no lo leen. Use QR oscuro sobre fondo claro.");
+    if (c < 4.5) msg("estado", "aviso", "Contraste bajo (" + c.toFixed(1) + ":1). Se recomienda al menos 4,5:1; lo ideal es negro sobre blanco.");
+    if (texto.length > 120) msg("estado", "aviso", "El enlace es largo (" + texto.length + " caracteres): el QR sale más denso. Use un nombre de repositorio y una clave cortos.");
+  }
+  function descarga(nombre, blob) { var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nombre; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+  function nombreArchivo(ext) { return "qr-" + normalizaClave($("clave").value) + "." + ext; }
+
+  $("bSvg").onclick = function () { if (actual) descarga(nombreArchivo("svg"), new Blob([QR.svg(actual.q, actual.o)], { type: "image/svg+xml" })); };
+  $("bPng").onclick = function () {
+    if (!actual) return;
+    var total = actual.q.size + 8, escala = Math.max(1, Math.floor((+$("px").value || 1200) / total)), cv = document.createElement("canvas");
+    QR.pintar(cv, actual.q, escala, actual.o);
+    cv.toBlob(function (b) { descarga(nombreArchivo("png"), b); }, "image/png");
+  };
+  ["base", "clave", "nivel", "fg", "bg"].forEach(function (i) { $(i).addEventListener("input", generar); });
+
+  function construirJson() {
+    var mapa = { _ayuda: "Cada línea es: \"clave\": \"https://destino\". La clave está impresa en el QR; cambie solo el destino." };
+    $("estadoJson").textContent = ""; var n = 0;
+    $("lista").value.split(/\r?\n/).forEach(function (l, i) {
+      if (!l.trim()) return;
+      var p = l.indexOf("="); if (p < 0) { msg("estadoJson", "mal", "Línea " + (i + 1) + ": falta el signo «=»."); return; }
+      var k = normalizaClave(l.slice(0, p)), r = l.slice(p + 1).split("|"), u = r[0].trim(), nom = (r[1] || "").trim();
+      if (!k) { msg("estadoJson", "mal", "Línea " + (i + 1) + ": clave vacía."); return; }
+      if (!/^https?:\/\/[^\s]+$/i.test(u)) { msg("estadoJson", "mal", "Línea " + (i + 1) + ": el destino debe empezar por http:// o https://"); return; }
+      if (mapa[k]) msg("estadoJson", "aviso", "La clave «" + k + "» está repetida; se usa la última.");
+      mapa[k] = nom ? { url: u, nombre: nom } : u; n++;
+    });
+    $("json").textContent = JSON.stringify(mapa, null, 2) + "\n";
+    return n;
+  }
+  $("lista").addEventListener("input", construirJson);
+  $("bJson").onclick = function () { construirJson(); descarga("destinos.json", new Blob([$("json").textContent], { type: "application/json" })); };
+  $("bCopiar").onclick = function () { if (navigator.clipboard) navigator.clipboard.writeText($("json").textContent); };
+
+  window.__gen = { generar: generar, construirJson: construirJson, normalizaClave: normalizaClave };
+  generar(); construirJson();
+})();
+</script>
+</body>
+</html>
