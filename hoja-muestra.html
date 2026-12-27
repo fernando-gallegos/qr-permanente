@@ -34,9 +34,9 @@
   <div class="principal">
     <div class="qr" id="qrGrande" aria-label="Código QR de muestra"></div>
     <div>
-      <p><b>Ejemplo: «Menú del día»</b></p>
+      <p><b>Ejemplo: «Hoja de muestra»</b></p>
       <p>Texto del QR:<br><code id="txtQr"></code></p>
-      <p>Hoy lleva a: <code>https://example.com/menu</code> (dirección de ejemplo)</p>
+      <p>Hoy lleva a: <code>https://fernando-gallegos.github.io/qr-permanente/hoja-muestra.html</code> (esta misma hoja)</p>
       <p>Imprima con tinta oscura sobre fondo claro y deje un margen blanco alrededor del código.</p>
     </div>
   </div>
@@ -82,7 +82,7 @@
 <script src="qr.js"></script>
 <script>
 (function () {
-  var texto = "https://usuario.github.io/qr-permanente/ir.html?d=menu"; // ejemplo; se reemplaza por la dirección real del cliente
+  var texto = "https://fernando-gallegos.github.io/qr-permanente/ir.html?d=demo"; // ejemplo; se reemplaza por la dirección real del cliente
   var q = QR.crear(texto, "M");
   document.getElementById("txtQr").textContent = texto;
   document.getElementById("qrGrande").innerHTML = QR.svg(q);

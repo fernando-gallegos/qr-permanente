@@ -37,10 +37,10 @@
 <section aria-labelledby="h-qr">
   <h2 id="h-qr">1. Crear el código</h2>
   <label for="base">Dirección pública de su ir.html</label>
-  <input id="base" type="url" value="https://usuario.github.io/qr-permanente/ir.html" inputmode="url">
+  <input id="base" type="url" value="https://fernando-gallegos.github.io/qr-permanente/ir.html" inputmode="url">
   <small>Es la dirección donde publicó esta carpeta (GitHub Pages o Cloudflare Pages). No incluya «?d=».</small>
   <div class="fila">
-    <div><label for="clave">Clave del enlace</label><input id="clave" value="menu" maxlength="40"></div>
+    <div><label for="clave">Clave del enlace</label><input id="clave" value="demo" maxlength="40"></div>
     <div><label for="nivel">Corrección de errores</label>
       <select id="nivel"><option value="L">L · 7 % (el más simple)</option><option value="M" selected>M · 15 % (recomendado)</option><option value="Q">Q · 25 %</option><option value="H">H · 30 % (para logos encima)</option></select></div>
   </div>
@@ -141,6 +141,7 @@ horarios = https://example.com/horarios | Horarios de reuniones</textarea>
   $("bCopiar").onclick = function () { if (navigator.clipboard) navigator.clipboard.writeText($("json").textContent); };
 
   window.__gen = { generar: generar, construirJson: construirJson, normalizaClave: normalizaClave };
+  if (/^https?:$/.test(location.protocol)) $("base").value = new URL("ir.html", location.href).href; // publicada: su propia dirección
   generar(); construirJson();
 })();
 </script>
